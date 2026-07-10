@@ -1,0 +1,11 @@
+pyaudio==0.2.14
+numpy==1.26.4
+scipy==1.14.1
+openai==1.55.0
+faster-whisper==1.1.1
+silero-vad==0.2.2
+torch==2.5.1
+kokoro==0.8.0
+deepl==1.21.1
+soundfile==0.12.1
+elevenlabs==1.7.0

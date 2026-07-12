@@ -17,6 +17,7 @@ class AppConfigTests(unittest.TestCase):
             "APP_MAX_API_RETRIES": "5",
             "APP_API_TIMEOUT_SECONDS": "22.5",
             "APP_METRICS_LOG_INTERVAL_SECONDS": "3",
+            "APP_PYTTSX3_RATE": "190",
         }
         with patch.dict(os.environ, env, clear=False):
             config = AppConfig.from_env()
@@ -25,3 +26,4 @@ class AppConfigTests(unittest.TestCase):
         self.assertEqual(config.max_api_retries, 5)
         self.assertEqual(config.api_timeout_seconds, 22.5)
         self.assertEqual(config.metrics_log_interval_seconds, 3.0)
+        self.assertEqual(config.pyttsx3_rate, 190)

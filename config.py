@@ -16,7 +16,8 @@ MAX_SEGMENT_SECONDS: float = 12.0     # evita crecer el buffer sin límite
 WHISPER_MODEL: str = "base"          # tiny | base | small | medium | large-v3
 
 TRANSLATOR: str = "gpt"             # "gpt" | "deepl"
-TTS_ENGINE: str = "kokoro"          # "kokoro" | "elevenlabs"
+TTS_ENGINE: str = "kokoro"          # "kokoro" | "elevenlabs" | "pyttsx3"
+PYTTSX3_RATE: int = 170
 
 IDIOMA_ORIGEN_IDA: str = "es"
 IDIOMA_DESTINO_IDA: str = "en"
@@ -44,6 +45,7 @@ class AppConfig:
     whisper_model: str = WHISPER_MODEL
     translator: str = TRANSLATOR
     tts_engine: str = TTS_ENGINE
+    pyttsx3_rate: int = PYTTSX3_RATE
     idioma_origen_ida: str = IDIOMA_ORIGEN_IDA
     idioma_destino_ida: str = IDIOMA_DESTINO_IDA
     idioma_origen_vuelta: str = IDIOMA_ORIGEN_VUELTA
@@ -93,6 +95,7 @@ class AppConfig:
             whisper_model=os.getenv("APP_WHISPER_MODEL", WHISPER_MODEL),
             translator=os.getenv("APP_TRANSLATOR", TRANSLATOR),
             tts_engine=os.getenv("APP_TTS_ENGINE", TTS_ENGINE),
+            pyttsx3_rate=int(os.getenv("APP_PYTTSX3_RATE", str(PYTTSX3_RATE))),
             idioma_origen_ida=os.getenv("APP_IDIOMA_ORIGEN_IDA", IDIOMA_ORIGEN_IDA),
             idioma_destino_ida=os.getenv("APP_IDIOMA_DESTINO_IDA", IDIOMA_DESTINO_IDA),
             idioma_origen_vuelta=os.getenv("APP_IDIOMA_ORIGEN_VUELTA", IDIOMA_ORIGEN_VUELTA),
@@ -117,6 +120,7 @@ class AppConfig:
             "whisper_model": self.whisper_model,
             "translator": self.translator,
             "tts_engine": self.tts_engine,
+            "pyttsx3_rate": self.pyttsx3_rate,
             "idioma_origen_ida": self.idioma_origen_ida,
             "idioma_destino_ida": self.idioma_destino_ida,
             "idioma_origen_vuelta": self.idioma_origen_vuelta,

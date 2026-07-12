@@ -65,3 +65,14 @@ class AIPipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(texto, "secreto")
         self.assertEqual(provider, "bypass")
         self.assertEqual(retries, 0)
+
+    def test_tts_fallback_usa_pyttsx3_si_kokoro_falla(self) -> None:
+        pipeline = AIPipeline({"tts_engine": "kokoro"})
+        pipeline._tts_kokoro = lambda _: (_ for _ in ()).throw(RuntimeError("boom"))
+        pipeline._tts_pyttsx3 = lambda _: b"voice"
+
+        audio, provider, retries = pipeline._sintetizar_voz("hola")
+
+        self.assertEqual(audio, b"voice")
+        self.assertEqual(provider, "pyttsx3")
+        self.assertEqual(retries, 0)

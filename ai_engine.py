@@ -1,7 +1,9 @@
 import asyncio
 import logging
 import os
+import tempfile
 import time
+import wave
 from dataclasses import dataclass
 from typing import Any
 
@@ -481,16 +483,35 @@ class AIPipeline:
             try:
                 return self._tts_kokoro(texto), "kokoro", 0
             except Exception:
-                logger.exception("Kokoro TTS falló — usando tono de respaldo")
-                return self._generar_tono_respaldo(), "tone", 0
+                logger.exception("Kokoro TTS falló — intentando fallback local pyttsx3")
+                try:
+                    return self._tts_pyttsx3(texto), "pyttsx3", 0
+                except Exception:
+                    logger.exception("Fallback pyttsx3 falló — usando tono de respaldo")
+                    return self._generar_tono_respaldo(), "tone", 0
 
         if engine == "elevenlabs":
             try:
                 return self._tts_elevenlabs(texto)
             except Exception:
-                logger.exception("ElevenLabs TTS falló — usando tono de respaldo")
+                logger.exception("ElevenLabs TTS falló — intentando fallback local pyttsx3")
+                try:
+                    return self._tts_pyttsx3(texto), "pyttsx3", 0
+                except Exception:
+                    logger.exception("Fallback pyttsx3 falló — usando tono de respaldo")
+                    return self._generar_tono_respaldo(), "tone", 0
 
-        return self._generar_tono_respaldo(), "tone", 0
+        if engine == "pyttsx3":
+            return self._tts_pyttsx3(texto), "pyttsx3", 0
+
+        try:
+            return self._tts_pyttsx3(texto), "pyttsx3", 0
+        except Exception:
+            logger.exception(
+                "TTS engine desconocido '%s' y fallback pyttsx3 falló — usando tono",
+                engine,
+            )
+            return self._generar_tono_respaldo(), "tone", 0
 
     def _tts_kokoro(self, texto: str) -> bytes:
         if self._tts_pipeline is None:
@@ -538,6 +559,40 @@ class AIPipeline:
             return self._convertir_mp3_a_pcm(audio), "elevenlabs", retries
 
         return self._generar_tono_respaldo(), "tone", retries
+
+    def _tts_pyttsx3(self, texto: str) -> bytes:
+        import pyttsx3
+
+        tmp_path = ""
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp_file:
+                tmp_path = tmp_file.name
+
+            engine = pyttsx3.init()
+            engine.setProperty("rate", int(self.config.get("pyttsx3_rate", 170)))
+            engine.save_to_file(texto, tmp_path)
+            engine.runAndWait()
+
+            with wave.open(tmp_path, "rb") as wav_file:
+                raw_frames = wav_file.readframes(wav_file.getnframes())
+                sample_rate = wav_file.getframerate()
+                sample_width = wav_file.getsampwidth()
+                channels = wav_file.getnchannels()
+
+            if sample_width != 2:
+                raise ValueError(f"Formato WAV no soportado (sample_width={sample_width})")
+
+            pcm = np.frombuffer(raw_frames, dtype=np.int16).astype(np.float32) / 32768.0
+            if channels > 1:
+                pcm = pcm.reshape(-1, channels).mean(axis=1)
+            pcm = self._normalizar_audio(pcm, sample_rate)
+            return (pcm * 32767).astype(np.int16).tobytes()
+        finally:
+            if tmp_path:
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    logger.warning("No se pudo eliminar WAV temporal de pyttsx3: %s", tmp_path)
 
     def _convertir_mp3_a_pcm(self, mp3_bytes: bytes) -> bytes:
         try:

@@ -1,5 +1,7 @@
 # AppInterprete
 
+> **Nueva versión disponible:** [VRI-App-Video-Remote-Interpreting](https://github.com/murdok1982/VRI-App-Video-Remote-Interpreting-)
+
 Traducción simultánea bidireccional de voz para videollamadas, con captura de audio en tiempo real, segmentación por voz, transcripción, traducción y síntesis de voz.
 
 > Voz en tiempo real -> texto -> traducción -> voz, con dos canales independientes y observabilidad operativa.
@@ -50,14 +52,14 @@ flowchart LR
         B --> C[VAD / Segmentación]
         C --> D[STT Faster-Whisper]
         D --> E[Traducción GPT o DeepL]
-        E --> F[TTS Kokoro o ElevenLabs]
+        E --> F[TTS Kokoro, ElevenLabs o pyttsx3]
         F --> G[Micrófono virtual]
 
         H[Altavoz virtual] --> I[Captura PyAudio]
         I --> J[VAD / Segmentación]
         J --> K[STT Faster-Whisper]
         K --> L[Traducción GPT o DeepL]
-        L --> M[TTS Kokoro o ElevenLabs]
+        L --> M[TTS Kokoro, ElevenLabs o pyttsx3]
         M --> N[Auriculares físicos]
 ```
 
@@ -69,7 +71,7 @@ Cada canal ejecuta el siguiente pipeline:
 2. Segmenta voz usando VAD y una ventana de silencio configurable.
 3. Transcribe con Faster-Whisper.
 4. Traduce con GPT o DeepL, o hace bypass si no hay credenciales o si el modo privado lo exige.
-5. Sintetiza con Kokoro o ElevenLabs.
+5. Sintetiza con Kokoro, ElevenLabs o pyttsx3 (fallback local).
 6. Reproduce audio final en el dispositivo de salida correspondiente.
 
 El pipeline interno está desacoplado en workers async con colas por etapa para reducir bloqueos del event loop principal.
@@ -166,7 +168,8 @@ Usa [.env.example](.env.example) como base.
 | Variable | Descripción | Default |
 |---|---|---|
 | `APP_TRANSLATOR` | `gpt` o `deepl` | `gpt` |
-| `APP_TTS_ENGINE` | `kokoro` o `elevenlabs` | `kokoro` |
+| `APP_TTS_ENGINE` | `kokoro`, `elevenlabs` o `pyttsx3` | `kokoro` |
+| `APP_PYTTSX3_RATE` | Velocidad de voz de pyttsx3 (fallback/local) | `170` |
 | `APP_ALLOW_REMOTE_SERVICES` | Permite enviar texto/audio a terceros | `true` |
 | `APP_MAX_API_RETRIES` | Reintentos para servicios remotos | `3` |
 | `APP_API_TIMEOUT_SECONDS` | Timeout por petición remota | `15` |

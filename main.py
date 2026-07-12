@@ -130,6 +130,7 @@ class AppInterprete:
             "translator": self.config.translator,
             "api_key_elevenlabs": None,
             "tts_engine": self.config.tts_engine,
+            "pyttsx3_rate": self.config.pyttsx3_rate,
             "allow_remote_services": self.config.allow_remote_services,
             "max_api_retries": self.config.max_api_retries,
             "api_timeout_seconds": self.config.api_timeout_seconds,
